@@ -1,0 +1,92 @@
+name: Sync Upstream epicEFI Schemas
+
+on:
+  schedule:
+    # Daily at 04:00 UTC (12:00 Beijing Time)
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+    inputs:
+      boards:
+        description: "Comma-separated boards to sync (leave empty for default popular set; use ALL for all boards)"
+        required: false
+        default: ""
+      date:
+        description: "Optional upstream archive date YYYY-MM-DD (leave empty for /latest/)"
+        required: false
+        default: ""
+      release_tag:
+        description: "GitHub Release tag for YAML zip assets"
+        required: false
+        default: "schemas-latest"
+      force:
+        description: "Force re-convert already indexed signatures"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync-schemas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout FCore-OPEN
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyYAML
+        run: python -m pip install --upgrade pip pyyaml
+
+      - name: Sync epicEFI .ini -> FCore EN/ZH YAML & Validate Parity
+        env:
+          INPUT_BOARDS: ${{ inputs.boards }}
+          INPUT_DATE: ${{ inputs.date }}
+          INPUT_TAG: ${{ inputs.release_tag || 'schemas-latest' }}
+          INPUT_FORCE: ${{ inputs.force }}
+        run: |
+          ARGS=(--repo "${GITHUB_REPOSITORY}" --release-tag "${INPUT_TAG}")
+          if [ "${INPUT_BOARDS}" = "ALL" ]; then
+            ARGS+=(--all)
+          elif [ -n "${INPUT_BOARDS}" ]; then
+            ARGS+=(--boards "${INPUT_BOARDS}")
+          fi
+          if [ -n "${INPUT_DATE}" ]; then
+            ARGS+=(--date "${INPUT_DATE}")
+          fi
+          if [ "${INPUT_FORCE}" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          python scripts/sync_epicefi_schemas.py "${ARGS[@]}"
+
+      - name: Upload generated YAML zips to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag || 'schemas-latest' }}
+        run: |
+          if [ -d dist ] && compgen -G "dist/*.zip" > /dev/null; then
+            if ! gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+              gh release create "${RELEASE_TAG}" \
+                --title "FCore Dual-Language Board Schemas (${RELEASE_TAG})" \
+                --notes "Auto-generated EN/ZH FCore YAML schema packages synced from upstream epicEFI INI definitions."
+            fi
+            gh release upload "${RELEASE_TAG}" dist/*.zip --clobber
+          else
+            echo "No new YAML archives to upload."
+          fi
+
+      - name: Commit updated schema_manifest.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet schema_manifest.json; then
+            git add schema_manifest.json
+            git commit -m "chore(schemas): sync upstream epicEFI YAML manifest"
+            git push
+          else
+            echo "schema_manifest.json unchanged."
+          fi

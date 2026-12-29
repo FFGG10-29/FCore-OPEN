@@ -1,0 +1,67 @@
+{
+  "manifest_version": "1.1",
+  "updated_at": "",
+  "repo": "FFGG10-29/FCore-OPEN",
+  "branch": "main",
+  "mirror_prefixes": [],
+  "fcore_tuner": {
+    "latest_version": "",
+    "release_tag": "tuner-latest",
+    "platforms": {
+      "windows": {
+        "name": "Windows",
+        "format": "exe",
+        "file_name": "",
+        "size_bytes": 0,
+        "sha256": "",
+        "download_url": ""
+      },
+      "linux": {
+        "name": "Linux",
+        "format": "AppImage",
+        "file_name": "",
+        "size_bytes": 0,
+        "sha256": "",
+        "download_url": ""
+      },
+      "macos": {
+        "name": "macOS",
+        "format": "dmg",
+        "file_name": "",
+        "size_bytes": 0,
+        "sha256": "",
+        "download_url": ""
+      },
+      "android": {
+        "name": "Android",
+        "format": "apk",
+        "file_name": "",
+        "size_bytes": 0,
+        "sha256": "",
+        "download_url": ""
+      },
+      "harmonyos": {
+        "name": "HarmonyOS",
+        "format": "hap",
+        "file_name": "",
+        "size_bytes": 0,
+        "sha256": "",
+        "download_url": "",
+        "store_url": ""
+      },
+      "ios": {
+        "name": "iOS",
+        "format": "appstore",
+        "file_name": "",
+        "size_bytes": 0,
+        "sha256": "",
+        "download_url": "",
+        "store_url": ""
+      }
+    }
+  },
+  "schemas": {
+    "manifest_path": "schema_manifest.json",
+    "release_tag": "schemas-latest"
+  }
+}

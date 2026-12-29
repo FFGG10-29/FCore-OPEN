@@ -1,0 +1,15 @@
+# Temporary downloads & generated archives (uploaded to GitHub Releases, not committed)
+work/
+dist/
+*.ini
+
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

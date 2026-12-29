@@ -1,0 +1,26 @@
+{
+  "manifest_version": "1.0",
+  "updated_at": "2026-12-29T14:42:25Z",
+  "upstream_source": "https://content.epicefi.com/firmware/latest/",
+  "latest_by_board": {
+    "FCoreH753": "rusEFI master.2026.12.29.FCoreH753.3530066932"
+  },
+  "schemas": {
+    "rusEFI master.2026.12.29.FCoreH753.3530066932": {
+      "board": "FCoreH753",
+      "channel": "fcore_official",
+      "signature": "rusEFI master.2026.12.29.FCoreH753.3530066932",
+      "release_tag": "schemas-latest",
+      "en_zip": "https://github.com/FFGG10-29/FCore-OPEN/releases/download/schemas-latest/fcore_FCoreH753_aee10a8231_en.zip",
+      "zh_zip": "https://github.com/FFGG10-29/FCore-OPEN/releases/download/schemas-latest/fcore_FCoreH753_aee10a8231_zh.zip",
+      "en_sha256": "63ade7695b0ae4b6dd6bd1751ab4a207dfc310265b15ae121036482bd584a75c",
+      "zh_sha256": "1ca2838bb18d9822d04b67cc48bea128d92402efdae34d1fcb4149921bf37a60",
+      "mp_index_file": "fcore_FCoreH753_aee10a8231_mp_index.json",
+      "mp_index_url": "https://github.com/FFGG10-29/FCore-OPEN/releases/download/schemas-latest/fcore_FCoreH753_aee10a8231_mp_index.json",
+      "mp_index_sha256": "25d46f449468fbf694a732d94117f1b8286f3ed47258050d6d8f936fde05eaf5",
+      "mp_index_size_bytes": 1746704,
+      "constants_count": 5977,
+      "generated_at": "2026-12-29T14:42:25Z"
+    }
+  }
+}
