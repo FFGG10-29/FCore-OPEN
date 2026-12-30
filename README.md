@@ -30,3 +30,9 @@ FCoreTuner 连接 ECU 读取 `signature` 后，按以下顺序定位定义文件
 ```powershell
 python .\scripts\sync_epicefi_schemas.py --boards proteus_f7,proteus_h7,uaefi --repo FFGG10-29/FCore-OPEN
 ```
+
+## 小程序定义索引与镜像前缀
+
+同步脚本在生成 `*_en.zip` / `*_zh.zip` 的同时，按中文 YAML 目录构建轻量 `*_mp_index.json`（常量/曲线/菜单索引，供小程序离线快速渲染），与压缩包一并上传至 Release 并在 `schema_manifest.json` 中登记 `mp_index_url` / `mp_index_sha256` / `mp_index_size_bytes`。`bits` 类字段按 `optPoolId` 与位宽判定 `toggle` 或 `picker`，避免多值位域被误渲染成开关。
+
+发布上位机安装包时，`scripts/publish_tuner_release.ps1` 支持 `-MirrorPrefixes` 写入 `downloads_manifest.json`，并以无 BOM UTF-8 保存，供官网与上位机做国内镜像回退。

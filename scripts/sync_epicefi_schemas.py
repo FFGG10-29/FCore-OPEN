@@ -28,7 +28,12 @@ import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-OPEN_ROOT = Path(__file__).resolve().parent.parent
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+from publish_local_board_schema import _build_mp_index  # noqa: E402
+
+OPEN_ROOT = _SCRIPTS_DIR.parent
 DEFAULT_UPSTREAM_URL = "https://content.epicefi.com/firmware/latest/"
 DEFAULT_MANIFEST = OPEN_ROOT / "schema_manifest.json"
 DEFAULT_DIST = OPEN_ROOT / "dist"
@@ -381,10 +386,18 @@ def main(argv: Optional[List[str]] = None) -> int:
 
                     en_zip_name = f"fcore_{board}_{sig_id}_en.zip"
                     zh_zip_name = f"fcore_{board}_{sig_id}_zh.zip"
+                    mp_idx_name = f"fcore_{board}_{sig_id}_mp_index.json"
                     en_zip_path = args.dist_dir / en_zip_name
                     zh_zip_path = args.dist_dir / zh_zip_name
+                    mp_idx_path = args.dist_dir / mp_idx_name
                     zip_directory(en_dir, en_zip_path)
                     zip_directory(zh_dir, zh_zip_path)
+
+                    mp_index = _build_mp_index(zh_dir, sig)
+                    mp_idx_bytes = json.dumps(mp_index, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                    mp_idx_path.parent.mkdir(parents=True, exist_ok=True)
+                    mp_idx_path.write_bytes(mp_idx_bytes)
+                    mp_idx_size = len(mp_idx_bytes)
 
                     schemas_map[sig] = {
                         "board": board,
@@ -395,6 +408,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                         "zh_zip": f"{release_base}/{zh_zip_name}",
                         "en_sha256": sha256_file(en_zip_path),
                         "zh_sha256": sha256_file(zh_zip_path),
+                        "mp_index_file": mp_idx_name,
+                        "mp_index_url": f"{release_base}/{mp_idx_name}",
+                        "mp_index_sha256": sha256_file(mp_idx_path),
+                        "mp_index_size_bytes": mp_idx_size,
                         "constants_count": stats.get("constants", 0),
                         "zh_translated": zh_ctx.totals().get("translated", 0),
                         "source_bundle": zip_name,
@@ -403,7 +420,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     manifest.setdefault("latest_by_board", {})[board] = sig
                     added += 1
                     print(
-                        f"[OK] {board} | {sig} -> {en_zip_name} + {zh_zip_name} "
+                        f"[OK] {board} | {sig} -> {en_zip_name} + {zh_zip_name} + {mp_idx_name} "
                         f"(constants={stats.get('constants', 0)}, zh={zh_ctx.totals().get('translated', 0)})"
                     )
                 except Exception as exc:

@@ -68,13 +68,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ inputs.release_tag || 'schemas-latest' }}
         run: |
-          if [ -d dist ] && compgen -G "dist/*.zip" > /dev/null; then
+          shopt -s nullglob
+          ASSETS=(dist/*.zip dist/*_mp_index.json)
+          if [ -d dist ] && [ ${#ASSETS[@]} -gt 0 ]; then
             if ! gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
               gh release create "${RELEASE_TAG}" \
                 --title "FCore Dual-Language Board Schemas (${RELEASE_TAG})" \
                 --notes "Auto-generated EN/ZH FCore YAML schema packages synced from upstream epicEFI INI definitions."
             fi
-            gh release upload "${RELEASE_TAG}" dist/*.zip --clobber
+            gh release upload "${RELEASE_TAG}" "${ASSETS[@]}" --clobber
           else
             echo "No new YAML archives to upload."
           fi

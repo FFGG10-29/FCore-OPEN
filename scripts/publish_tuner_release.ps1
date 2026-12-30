@@ -24,6 +24,7 @@ param(
   [string]$HarmonyStoreUrl = "",
   [string]$IosFile = "",
   [string]$IosStoreUrl = "",
+  [string[]]$MirrorPrefixes = @(),
   [switch]$Upload
 )
 
@@ -75,10 +76,14 @@ if (-not [string]::IsNullOrWhiteSpace($IosStoreUrl)) {
 
 $Manifest.repo = $Repo
 $Manifest.updated_at = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+if ($MirrorPrefixes -and $MirrorPrefixes.Count -gt 0) {
+  $Manifest.mirror_prefixes = @($MirrorPrefixes)
+}
 $Manifest.fcore_tuner.latest_version = $Version
 $Manifest.fcore_tuner.release_tag = $VersionTag
 
-$Manifest | ConvertTo-Json -Depth 10 | Set-Content -Encoding UTF8 $ManifestPath
+$jsonText = ($Manifest | ConvertTo-Json -Depth 10) + "`n"
+[System.IO.File]::WriteAllText($ManifestPath, $jsonText, (New-Object System.Text.UTF8Encoding($false)))
 Write-Host "[OK] Updated $ManifestPath (version=$Version, tag=$VersionTag)"
 
 if ($Upload -and $FilesToUpload.Count -gt 0) {

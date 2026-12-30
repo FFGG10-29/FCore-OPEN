@@ -442,7 +442,15 @@ def _build_mp_index(zh_dir: Path, signature: str) -> Dict[str, Any]:
                             if fc["kind"] == "scalar":
                                 ctype = "number"
                             elif fc["kind"] == "bits":
-                                ctype = "toggle"
+                                pool_id = fc.get("optPoolId")
+                                opts = (
+                                    opt_pool[pool_id]["options"]
+                                    if (isinstance(pool_id, int) and 0 <= pool_id < len(opt_pool))
+                                    else []
+                                )
+                                valid_opts = [o for o in opts if str(o).strip().upper() != "INVALID"]
+                                is_single_bit = int(fc.get("bitHi", 0)) == int(fc.get("bitLo", 0))
+                                ctype = "toggle" if (is_single_bit and len(valid_opts) <= 2) else "picker"
                         fields_out.append({"label": label, "key": var_name, "cName": var_name, "type": ctype})
                     elif label:
                         fields_out.append({"label": label, "key": "", "type": "info"})
